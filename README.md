@@ -7,7 +7,7 @@ Unofficial CLI for [Dolibarr ERP](https://www.dolibarr.org) — full REST API co
 Requires Node.js 20+ and npm.
 
 ```bash
-npm install -g https://github.com/VidGuiCode/dolibarr-cli/releases/download/v0.6.8/dolibarr-cli-0.6.8.tgz
+npm install -g https://github.com/VidGuiCode/dolibarr-cli/releases/download/v0.6.9/dolibarr-cli-0.6.9.tgz
 dolibarr --version
 dolibarr config init
 ```
@@ -54,7 +54,7 @@ dolibarr config init
 
 Enter your Dolibarr instance URL and API key. The CLI tests the connection before saving.
 
-Your API key is stored at `~/.config/dolibarr-cli/config.json`. Treat this file as a secret and do not share or commit it.
+Your API key is stored at `~/.config/dolibarr-cli/config.json`. On Linux and macOS the CLI writes this file with owner-only permissions (`0600`) and its folder with `0700`. A file saved by an older version is tightened the next time the CLI reads it. On Windows the file keeps the default permissions of your user profile folder. Treat this file as a secret and do not share or commit it.
 
 For CI, containers, or scripts where you do not want a saved config file, set both environment variables instead:
 

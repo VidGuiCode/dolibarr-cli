@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.9 - 2026-12-17
+
+### Security
+
+- The config file that holds the API key is now written with owner-only permissions (`0600`), and
+  the default config folder with `0700`. Before, both used the process umask, so other users on
+  the same machine could often read the key. A config file saved by an older version is tightened
+  the next time the CLI reads it. Windows is unchanged: the file keeps the permissions of the user
+  profile folder.
+
 ## 0.6.8 - 2026-07-29
 
 Closes the 0.6.x line. **`--explain`** — say what an invocation would do, including which
