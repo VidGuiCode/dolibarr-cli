@@ -1,9 +1,18 @@
 import * as fs from "node:fs";
 import { Command } from "commander";
-import { loadConfig, saveConfig, createClient, getConfigPath } from "../core/config-store.js";
+import {
+  loadConfig,
+  loadStoredConfig,
+  loadStoredConfigForUpdate,
+  saveConfig,
+  createClient,
+  getConfigPath,
+} from "../core/config-store.js";
 import { printInfo, printJson, printTable, printError } from "../core/output.js";
 import { exitWithError } from "../core/errors.js";
 import { ask } from "../core/prompt.js";
+import { selectProfile } from "../core/profiles.js";
+import { createConfigProfilesCommand } from "./config-profiles.js";
 
 export function createConfigCommand(): Command {
   const cmd = new Command("config").description("Manage CLI configuration");
@@ -13,6 +22,8 @@ export function createConfigCommand(): Command {
     .description("Interactive setup: configure URL and API key")
     .action(async () => {
       try {
+        // Check the file and the profile name before asking for anything.
+        const profile = selectProfile(loadStoredConfigForUpdate()).name;
         const baseUrl = await ask("Dolibarr base URL (e.g. https://erp.example.com)");
         const apiKey = await ask("API key");
 
@@ -29,7 +40,7 @@ export function createConfigCommand(): Command {
         );
 
         saveConfig({ baseUrl: baseUrl.replace(/\/$/, ""), apiKey });
-        printInfo(`Configuration saved to ${getConfigPath()}`);
+        printInfo(`Configuration saved to ${getConfigPath()} (profile ${profile})`);
       } catch (err) {
         exitWithError(err);
       }
@@ -46,8 +57,10 @@ export function createConfigCommand(): Command {
           printError("No configuration found. Run: dolibarr config init");
           process.exit(1);
         }
+        const profile = selectProfile(loadStoredConfig()).name;
         if (opts.json) {
           printJson({
+            profile,
             baseUrl: config.baseUrl,
             apiKey: config.apiKey.substring(0, 4) + "****",
             configPath: getConfigPath(),
@@ -56,6 +69,7 @@ export function createConfigCommand(): Command {
         }
         printTable(
           [
+            ["Profile", profile],
             ["Base URL", config.baseUrl],
             ["API Key", config.apiKey.substring(0, 4) + "****"],
             ["Config file", getConfigPath()],
@@ -96,6 +110,8 @@ export function createConfigCommand(): Command {
       const exists = fs.existsSync(configPath);
       printInfo(`${configPath}${exists ? "" : " (not found)"}`);
     });
+
+  cmd.addCommand(createConfigProfilesCommand());
 
   return cmd;
 }

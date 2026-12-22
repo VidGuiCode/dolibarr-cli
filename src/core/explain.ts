@@ -2,6 +2,7 @@ import type { Command } from "commander";
 import { walkLeaves } from "./command-tree.js";
 import { financialWriteSpec, isAssumeYes } from "./financial-writes.js";
 import { isAuditEnabled } from "./audit.js";
+import { currentInstance } from "./config-store.js";
 import { printInfo, printJson } from "./output.js";
 import { isDryRunEnabled, isNonInteractiveMode, isReadOnlyMode } from "./runtime.js";
 import { isSensitiveKey, redactValue } from "./views.js";
@@ -40,6 +41,9 @@ const RUN_FLAGS = new Set([
   "color",
 ]);
 
+/** Groups that never contact a Dolibarr instance, so naming one would mislead. */
+const LOCAL_GROUPS = new Set(["config", "completion", "upgrade"]);
+
 /** Never printed: a secret the user passed on the command line. */
 const SECRET_FLAGS = new Set(["approve"]);
 
@@ -49,6 +53,8 @@ export interface Explanation {
   /** money | state | overwrite | raw, or "read" when nothing is written. */
   classification: string;
   effect: string;
+  /** The instance this run would talk to (v0.7.0). */
+  instance?: string;
   arguments: string[];
   options: Record<string, unknown>;
   /** Human-readable statements about what will gate or shape this run. */
@@ -64,6 +70,7 @@ export interface ExplainEnv {
   auditing?: boolean;
   hasConfirm?: boolean;
   hasApprove?: boolean;
+  instance?: string;
 }
 
 /** Strip run-control flags and secrets, and redact sensitive values. */
@@ -140,6 +147,7 @@ export function buildExplanation(
     description,
     classification: spec ? spec.risk : "read",
     effect: spec ? spec.effect : "Reads data; makes no change",
+    ...(env.instance ? { instance: env.instance } : {}),
     arguments: positionals.filter((p) => p !== undefined && p !== null).map(String),
     options: displayOptions(opts),
     gates: describeGates(path, env),
@@ -154,6 +162,7 @@ export function renderExplanation(e: Explanation): string[] {
     `Classification: ${e.classification}`,
     `Effect:         ${e.effect}`,
   ];
+  if (e.instance) lines.push(`Instance:       ${e.instance}`);
   if (e.arguments.length > 0) lines.push(`Arguments:      ${e.arguments.join(" ")}`);
   const opts = Object.entries(e.options);
   if (opts.length > 0) {
@@ -202,6 +211,7 @@ export function enableExplain(program: Command): string[] {
         auditing: isAuditEnabled(),
         hasConfirm: Boolean(opts.confirm),
         hasApprove: typeof opts.approve === "string",
+        instance: LOCAL_GROUPS.has(path.split(" ")[0]) ? undefined : currentInstance()?.label,
       });
 
       if (opts.json || opts.output === "json") printJson(explanation);

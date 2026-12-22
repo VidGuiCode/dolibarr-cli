@@ -23,6 +23,8 @@ export interface AuditEntry {
   ts: string;
   method: string;
   path: string;
+  /** Host and path of the instance the call was made to (v0.7.0). */
+  instance?: string;
   /** Redacted request body, or null when the request had none. */
   body: unknown;
   outcome: "success" | "error" | "blocked";
@@ -93,7 +95,7 @@ export function auditEntry(
   apiPath: string,
   body: unknown,
   outcome: AuditEntry["outcome"],
-  extra: { status?: number; error?: string } = {},
+  extra: { status?: number; error?: string; instance?: string } = {},
 ): AuditEntry {
   return {
     ts: new Date().toISOString(),

@@ -28,6 +28,8 @@ export interface LedgerRecord {
   fingerprint: string;
   ts: string;
   command: string;
+  /** Which instance the money moved on (v0.7.0). Absent on records from older versions. */
+  instance?: string;
 }
 
 /**
@@ -140,8 +142,15 @@ export function findDuplicate(
   fp: string,
   now: Date,
   windowDays = DEFAULT_WINDOW_DAYS,
+  instance?: string,
 ): LedgerRecord | undefined {
-  return pruneLedger(records, now, windowDays).find((r) => r.fingerprint === fp);
+  // Record ids are only unique per instance, so invoice 42 on two servers is two payments.
+  // When either side is unknown, still match: a false refusal is overridable, a double
+  // payment is not.
+  return pruneLedger(records, now, windowDays).find(
+    (r) =>
+      r.fingerprint === fp && (!instance || !r.instance || r.instance === instance),
+  );
 }
 
 export function duplicateError(command: string, previous: LedgerRecord): ValidationError {
@@ -160,10 +169,11 @@ export function recordMovement(
   fp: string,
   now: Date,
   file = ledgerPath(),
+  instance?: string,
 ): void {
   try {
     const records = pruneLedger(readLedger(file), now);
-    records.push({ fingerprint: fp, ts: now.toISOString(), command });
+    records.push({ fingerprint: fp, ts: now.toISOString(), command, ...(instance ? { instance } : {}) });
     const dir = path.dirname(file);
     if (dir && dir !== "." && !fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(file, JSON.stringify(records, null, 2), "utf-8");

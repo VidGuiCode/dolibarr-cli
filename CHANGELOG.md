@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased (0.7.0)
+
+### Added
+
+- **Multi-profile config.** Work against several Dolibarr instances from one install:
+  `config profiles add|list|use|remove`, a global `--profile <name>` flag, and `DOLIBARR_PROFILE`.
+  Precedence is flag > environment > active profile > `default`. An existing config file needs no
+  migration; it is the `default` profile.
+- `DOLIBARR_URL` and `DOLIBARR_API_KEY` still override the selected profile, except when
+  `--profile` is passed.
+- A profile that does not exist is an error (exit 3), never a fallback to another instance.
+- `config show` reports which profile it is showing.
+- Money and state-change prompts, `--explain` and audit log entries now name the instance. Batch
+  and delete prompts name the profile when it is not `default`.
+
+### Changed
+
+- Duplicate-payment protection is now per instance, so paying invoice 42 on one server no longer
+  blocks paying invoice 42 on another. Movements recorded by older versions carry no instance and
+  keep blocking an identical repeat anywhere until they expire after 30 days.
+- `config init` and `config set` refuse to overwrite a config file that is not valid JSON.
+  Before, they replaced it, which would now discard every saved profile.
+
 ## 0.6.9 - 2026-12-17
 
 ### Security

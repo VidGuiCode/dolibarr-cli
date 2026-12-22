@@ -10,11 +10,14 @@ import {
 import { printError, printJson, printNotice } from "./output.js";
 import { ask } from "./prompt.js";
 import { isDryRunEnabled, isNonInteractiveMode, isReadOnlyMode } from "./runtime.js";
+import { currentInstance } from "./config-store.js";
 import { walkLeaves } from "./command-tree.js";
 import {
+  DEFAULT_WINDOW_DAYS,
   duplicateError,
   findDuplicate,
   fingerprint,
+  ledgerPath,
   readLedger,
   recordMovement,
 } from "./idempotency.js";
@@ -262,7 +265,13 @@ export async function gateWrite(
   // invite the user to wave it past.
   if (spec.risk === "money" && !isDryRunEnabled() && !opts.allowDuplicate) {
     const fp = fingerprint(path, positionals, opts);
-    const previous = findDuplicate(readLedger(), fp, new Date());
+    const previous = findDuplicate(
+      readLedger(),
+      fp,
+      new Date(),
+      DEFAULT_WINDOW_DAYS,
+      currentInstance()?.id,
+    );
     if (previous) throw duplicateError(path, previous);
   }
 
@@ -290,6 +299,8 @@ export async function gateWrite(
   }
 
   for (const line of describeWrite(path, spec, positionals, opts)) printNotice(line);
+  const instance = currentInstance();
+  if (instance) printNotice(`    Instance: ${instance.label}`);
   const answer = await ask('Type "yes" to proceed (yes/no)');
   if (answer.trim().toLowerCase() !== "yes") {
     if (isJsonMode(opts)) printJson({ status: "cancelled", command: path });
@@ -393,7 +404,13 @@ export function enableFinancialConfirmation(program: Command): string[] {
       // would block a legitimate retry of a payment that never actually happened —
       // the opposite of the mistake this is guarding against.
       if (spec.risk === "money" && !isDryRunEnabled()) {
-        recordMovement(path, fingerprint(path, positionals, opts), new Date());
+        recordMovement(
+          path,
+          fingerprint(path, positionals, opts),
+          new Date(),
+          ledgerPath(),
+          currentInstance()?.id,
+        );
       }
       return result;
     };

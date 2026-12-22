@@ -11,7 +11,7 @@ import {
 import { isDryRunEnabled, isNonInteractiveMode, isQuiet } from "./runtime.js";
 import { ask } from "./prompt.js";
 import { formatCount, startProgress } from "./progress.js";
-import { createClient } from "./config-store.js";
+import { createClient, profilePrefix } from "./config-store.js";
 import { walkLeaves } from "./command-tree.js";
 import {
   buildStatusFilter,
@@ -265,7 +265,7 @@ export async function runBatch(
         `Refusing to ${action} ${ids.length} records without --confirm in non-interactive mode.`,
       );
     }
-    const answer = await ask(`About to ${action} ${ids.length} record(s). Continue? (yes/no)`);
+    const answer = await ask(`${profilePrefix()}About to ${action} ${ids.length} record(s). Continue? (yes/no)`);
     if (answer !== "yes") {
       printInfo("Cancelled.");
       return process.exit(0);
