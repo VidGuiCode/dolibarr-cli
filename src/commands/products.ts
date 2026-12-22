@@ -13,7 +13,6 @@ import {
   renderGet,
   renderList,
 } from "../core/resource-helpers.js";
-import { toEpochSeconds } from "../core/dates.js";
 import {
   buildStockMovementBody,
   buildStockMovementFilter,
