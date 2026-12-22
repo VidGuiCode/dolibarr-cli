@@ -95,7 +95,7 @@ export function renderYaml(items: unknown[]): string {
   return toYaml(items, 0);
 }
 
-const TEMPLATE_TOKEN = /\{\{\s*\.([A-Za-z0-9_.\[\]-]*)\s*\}\}/g;
+const TEMPLATE_TOKEN = /\{\{\s*\.([A-Za-z0-9_.[\]-]*)\s*\}\}/g;
 
 /**
  * Resolve a dotted path (`lines.0.qty`) against an object. Returns undefined

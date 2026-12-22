@@ -16,8 +16,12 @@ npm run build               # compile TypeScript
 npm run typecheck           # type check only
 npm test                    # run tests
 npm run lint                # lint
+npm run scrub               # fail on personal URLs, emails or IP addresses
+npm run smoke               # pack, install and run the package as a user would
 npm run format              # format
 ```
+
+CI runs all of these except `format` on Linux, Windows and macOS for every pull request.
 
 ## Adding a Command
 

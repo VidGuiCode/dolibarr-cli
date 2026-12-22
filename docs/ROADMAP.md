@@ -4,7 +4,7 @@ Where dolibarr-cli is going. A living document — items may shift between relea
 dropped based on usage and feedback.
 
 **Current release: v0.6.9.** 34 commands — 29 resource groups plus `config`, `status`,
-`raw`, `completion` and `upgrade`. 1029 tests. `commander` is still the only runtime dependency.
+`raw`, `completion` and `upgrade`. 1033 tests. `commander` is still the only runtime dependency.
 
 ---
 
@@ -78,7 +78,7 @@ it trustworthy, and the project contributable.
 - **v0.7.0 — Multi-profile config.** Merged, not yet released. `--profile <name>`, `DOLIBARR_PROFILE`, and
   `config profiles add|list|use|remove` for working against several Dolibarr instances.
   Existing single-instance configs keep working untouched.
-- **v0.7.1 — CI & release hardening.** Build/typecheck/lint/test on every push and pull
+- **v0.7.1 — CI & release hardening.** Merged, not yet released. Build/typecheck/lint/test on every push and pull
   request across Node 20/22 on Linux and Windows. A post-pack smoke test that installs the
   packed `.tgz` into a temp directory and runs the binary before anything is released. Issue
   and pull-request templates.

@@ -23,6 +23,15 @@
 - `config init` and `config set` refuse to overwrite a config file that is not valid JSON.
   Before, they replaced it, which would now discard every saved profile.
 
+### Internal
+
+- CI on every push to `main` and every pull request: build, typecheck, lint, version sync, scrub
+  and tests on Node 20 and 22, on Linux and Windows, plus macOS.
+- `npm run smoke` packs, installs and runs the package as a user gets it. `npm run scrub` fails on
+  personal URLs, emails and IP addresses, in the sources and in the packed tarball.
+- Pushing a version tag prepares a draft release with the tarball attached.
+- `npm run lint` works again: the repository had no ESLint configuration.
+
 ## 0.6.9 - 2026-12-17
 
 ### Security

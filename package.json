@@ -23,11 +23,13 @@
     "dev": "bun src/cli.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "lint": "eslint src/**/*.ts",
-    "lint:fix": "eslint src/**/*.ts --fix",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "format": "prettier --write src/**/*.ts",
     "format:check": "prettier --check src/**/*.ts",
-    "check:version": "node scripts/check-version-sync.mjs"
+    "check:version": "node scripts/check-version-sync.mjs",
+    "scrub": "node scripts/scrub.mjs",
+    "smoke": "node scripts/smoke.mjs"
   },
   "keywords": [
     "dolibarr",
