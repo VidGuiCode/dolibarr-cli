@@ -3,8 +3,8 @@
 Where dolibarr-cli is going. A living document — items may shift between releases or be
 dropped based on usage and feedback.
 
-**Current release: v0.6.8.** 34 commands — 29 resource groups plus `config`, `status`,
-`raw`, `completion` and `upgrade`. 998 tests. `commander` is still the only runtime dependency.
+**Current release: v0.6.9.** 34 commands — 29 resource groups plus `config`, `status`,
+`raw`, `completion` and `upgrade`. 1002 tests. `commander` is still the only runtime dependency.
 
 ---
 
