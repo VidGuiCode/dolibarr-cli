@@ -6,6 +6,7 @@ import {
   ReadOnlyError,
 } from "./errors.js";
 import { isReadOnlyMode } from "./runtime.js";
+import { instanceId } from "./profiles.js";
 import { auditEntry, isAuditEnabled, recordAudit } from "./audit.js";
 import {
   AUTO_PAGE_SIZE,
@@ -199,7 +200,10 @@ export class DolibarrApiClient {
         parsed = body;
       }
     }
-    recordAudit(auditEntry(method, path, parsed, outcome, extra));
+    const instance = instanceId(this.options.baseUrl);
+    recordAudit(
+      auditEntry(method, path, parsed, outcome, { ...extra, ...(instance ? { instance } : {}) }),
+    );
   }
 
   private async sendWithRetry(path: string, options: FetchOptions = {}): Promise<Response> {

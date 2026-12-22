@@ -65,6 +65,30 @@ export DOLIBARR_API_KEY="your-api-key"
 
 Environment variables are supplied by your shell, CI system, or container runtime. The CLI reads them but does not create an `.env` file.
 
+### Several instances (profiles)
+
+Save each Dolibarr instance as a named profile and switch between them:
+
+```bash
+dolibarr config profiles add acme --url https://acme.example.com   # prompts for the API key
+dolibarr config profiles list            # * marks the active profile; API keys are never shown
+dolibarr --profile acme invoices list    # one command against acme
+DOLIBARR_PROFILE=acme dolibarr status    # a whole shell, script or CI job
+dolibarr config profiles use acme        # every later command, until changed
+dolibarr config profiles remove acme
+```
+
+`--api-key <key>` is accepted for scripts, but it ends up in your shell history. The config
+you already have keeps working as is: it is the profile named `default`.
+
+The profile is chosen in this order: **`--profile` > `DOLIBARR_PROFILE` > the active profile >
+`default`**. `DOLIBARR_URL` and `DOLIBARR_API_KEY` override whichever profile is selected,
+except one named with `--profile`. A profile that does not exist is an error; the CLI never
+falls back to another instance.
+
+`config init`, `config show` and `config set` act on the selected profile. Confirmation
+prompts for money and state changes, `--explain`, and the audit log all name the instance.
+
 > **Getting an API key:** In Dolibarr, go to *Users & Groups > [your user] > API* tab > Generate key. Or ask your admin to create a dedicated API user.
 
 ## Usage
@@ -507,7 +531,8 @@ dolibarr invoices pay 42 --amount 100 --date 2026-07-29 --confirm --allow-duplic
 ```
 
 A movement is recorded only *after* the command succeeds, so a payment that genuinely
-failed can still be retried. This is a local guard: it cannot see payments made through the
+failed can still be retried. The check is per instance, so the same payment on two
+Dolibarr servers is not a duplicate. This is a local guard: it cannot see payments made through the
 web UI or from another machine, and it says so rather than implying otherwise.
 
 ### Audit log
@@ -517,8 +542,8 @@ dolibarr invoices pay 42 --amount 100 --confirm --audit-log ./writes.ndjson
 export DOLIBARR_AUDIT_LOG=~/dolibarr-writes.ndjson
 ```
 
-One JSON object per line, recording every **mutating** call — method, endpoint, body,
-outcome, status. Reads are not logged; the trail exists to answer "what did this run
+One JSON object per line, recording every **mutating** call — instance, method, endpoint,
+body, outcome, status. Reads are not logged; the trail exists to answer "what did this run
 change?". Sensitive body fields are redacted unconditionally, whether or not `--redact` was
 passed, and the API key is never written. Off by default.
 
@@ -892,11 +917,13 @@ src/
   core/
     api-client.ts     HTTP client (native fetch, DOLAPIKEY auth, retries)
     config-store.ts   Config file management (~/.config/dolibarr-cli/)
+    profiles.ts       Profile selection and precedence
     errors.ts         Error classes (ApiError, AuthError, ConfigError)
     output.ts         Table / JSON / CSV formatting
     types.ts          Shared TypeScript types
   commands/
-    config.ts         dolibarr config init|show|set
+    config.ts         dolibarr config init|show|set|path
+    config-profiles.ts dolibarr config profiles add|list|use|remove
     status.ts         dolibarr status
     raw.ts            dolibarr raw <METHOD> <path>
     thirdparties.ts   dolibarr thirdparties ...

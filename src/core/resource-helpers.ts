@@ -1,3 +1,4 @@
+import { profilePrefix } from "./config-store.js";
 import type { Command } from "commander";
 import type { DolibarrApiClient } from "./api-client.js";
 import { ask } from "./prompt.js";
@@ -338,7 +339,7 @@ export async function confirmOrCancel(
   opts: { confirm?: boolean },
 ): Promise<boolean> {
   if (opts.confirm) return true;
-  const answer = await ask(`${prompt} (yes/no)`);
+  const answer = await ask(`${profilePrefix()}${prompt} (yes/no)`);
   if (answer !== "yes") {
     printInfo("Cancelled.");
     return false;

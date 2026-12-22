@@ -4,7 +4,7 @@ Where dolibarr-cli is going. A living document — items may shift between relea
 dropped based on usage and feedback.
 
 **Current release: v0.6.9.** 34 commands — 29 resource groups plus `config`, `status`,
-`raw`, `completion` and `upgrade`. 1002 tests. `commander` is still the only runtime dependency.
+`raw`, `completion` and `upgrade`. 1029 tests. `commander` is still the only runtime dependency.
 
 ---
 
@@ -75,7 +75,7 @@ and which safety gates apply, without running it.
 Nothing here is a headline feature. All of it is what makes the accounting work that follows
 it trustworthy, and the project contributable.
 
-- **v0.7.0 — Multi-profile config.** `--profile <name>`, `DOLIBARR_PROFILE`, and
+- **v0.7.0 — Multi-profile config.** Merged, not yet released. `--profile <name>`, `DOLIBARR_PROFILE`, and
   `config profiles add|list|use|remove` for working against several Dolibarr instances.
   Existing single-instance configs keep working untouched.
 - **v0.7.1 — CI & release hardening.** Build/typecheck/lint/test on every push and pull

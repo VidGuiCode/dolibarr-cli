@@ -42,6 +42,7 @@ import {
   maybePrintBanner,
   scheduleBackgroundCheckIfStale,
 } from "./core/update-notifier.js";
+import { setProfileFlag } from "./core/profiles.js";
 import { enableBatchIds } from "./core/batch.js";
 import { enableListFilters } from "./core/list-filters.js";
 import { enableAutoPaginate } from "./core/paginate.js";
@@ -75,12 +76,20 @@ program
     "Block every write (POST/PUT/DELETE) for this run, including raw. Exits 6 if one is attempted",
   )
   .option("--audit-log <path>", "Append every mutating call to this file as NDJSON")
+  .option(
+    "--profile <name>",
+    "Use this saved instance for the run (see `config profiles`; also DOLIBARR_PROFILE)",
+  )
   .option("--no-color", "Disable coloured status output (also honours NO_COLOR)")
   .version(pkg.version)
   .helpCommand(true)
   .action(() => {
     console.log(SPLASH);
   });
+
+// Fires while commander parses, i.e. before any action and any wiring layer below, so no
+// API client can be built against the wrong instance.
+program.on("option:profile", (name: string) => setProfileFlag(name));
 
 // Foundation commands
 program.addCommand(createConfigCommand());
