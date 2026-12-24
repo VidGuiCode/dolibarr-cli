@@ -403,7 +403,7 @@ export function enableFinancialConfirmation(program: Command): string[] {
       // Record only after the command returned without throwing. Recording before
       // would block a legitimate retry of a payment that never actually happened —
       // the opposite of the mistake this is guarding against.
-      if (spec.risk === "money" && !isDryRunEnabled()) {
+      if (spec.risk === "money" && !isDryRunEnabled() && !process.env.DOLIBARR_REPLAY) {
         recordMovement(
           path,
           fingerprint(path, positionals, opts),

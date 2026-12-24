@@ -29,7 +29,8 @@
     "format:check": "prettier --check src/**/*.ts",
     "check:version": "node scripts/check-version-sync.mjs",
     "scrub": "node scripts/scrub.mjs",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "seed": "node scripts/seed-instance.mjs"
   },
   "keywords": [
     "dolibarr",

@@ -164,6 +164,11 @@ export interface InstanceTarget extends DolibarrConfig {
  * DOLIBARR_API_KEY. Otherwise those two override the selected profile, as they always have.
  */
 export function resolveTarget(config?: DolibarrConfig): InstanceTarget {
+  if (process.env.DOLIBARR_REPLAY) {
+    // A recorded status response cannot validate credentials for config init.
+    if (config) throw new DolibarrConfigError("Unset DOLIBARR_REPLAY to test a connection.");
+    return { baseUrl: "https://replay.invalid", apiKey: "" };
+  }
   const stored = loadStoredConfig();
   const flagged = selectProfile(stored, {}).source === "flag";
   const envUrl = flagged ? undefined : process.env.DOLIBARR_URL;
