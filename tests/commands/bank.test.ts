@@ -108,6 +108,16 @@ describe("bank command", () => {
     expect(f).toContain("--currency");
   });
 
+  it("supports the required Dolibarr 20 creation fields, including savings type zero", () => {
+    expect(flags(sub(cmd, "create")!)).toEqual(expect.arrayContaining(["--type", "--ref", "--country-id"]));
+    expect(buildBankAccountBody({ ref: "TEST", type: "0", countryId: "1" })).toEqual({
+      ref: "TEST", type: 0, country_id: 1,
+    });
+    expect(buildBankAccountBody({ label: "Only" })).toEqual({ label: "Only" });
+    expect(() => buildBankAccountBody({ type: "3" })).toThrow(/--type/);
+    expect(() => buildBankAccountBody({ countryId: "1.5" })).toThrow(/--country-id/);
+  });
+
   it("converts transfer YYYY-MM-DD dates to Unix timestamps", () => {
     expect(parseBankTransferDate("2026-05-05")).toBe(1777939200);
   });

@@ -1,0 +1,35 @@
+# Disposable test data only. Only the web service is reachable from the host.
+name: dolibarr-cli-scratch
+services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: dolibarr
+      MARIADB_USER: scratch
+      MARIADB_PASSWORD: scratch
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+  dolibarr:
+    image: dolibarr/dolibarr:20.0.4
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:18080:80"
+    environment:
+      DOLI_DB_HOST: db
+      DOLI_DB_NAME: dolibarr
+      DOLI_DB_USER: scratch
+      DOLI_DB_PASSWORD: scratch
+      DOLI_ADMIN_LOGIN: scratch
+      DOLI_ADMIN_PASSWORD: scratch
+      DOLI_URL_ROOT: http://127.0.0.1:18080
+      DOLI_INSTALL_AUTO: "1"
+      DOLI_COMPANY_NAME: Scratch
+      DOLI_COMPANY_COUNTRYCODE: FR
+      DOLIBARR_CLI_SCRATCH: "1"

@@ -1,0 +1,10 @@
+{
+  "status": 200,
+  "data": {
+    "success": {
+      "code": 200,
+      "dolibarr_version": "20.0.4",
+      "access_locked": "0"
+    }
+  }
+}

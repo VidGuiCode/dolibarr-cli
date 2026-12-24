@@ -11,6 +11,29 @@ permissions:
   contents: read
 
 jobs:
+  scratch:
+    name: Dolibarr 20.0.4 integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: docker compose up -d
+      - run: npm run seed
+      - name: Reseed and exercise the live API
+        run: npm run seed -- --record
+      - name: Check sanitized responses against committed fixtures
+        run: |
+          npm run scrub
+          git diff --exit-code -- tests/fixtures
+          test -z "$(git ls-files --others --exclude-standard -- tests/fixtures)"
+      - if: always()
+        run: docker compose down -v
+
   check:
     name: ${{ matrix.os }} / node ${{ matrix.node }}
     runs-on: ${{ matrix.os }}

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Added a disposable Dolibarr 20.0.4 instance, sample data and offline API tests.
+  See [Contributing](CONTRIBUTING.md#disposable-dolibarr-instance) for setup and fixture recording.
+- Fixed `bank create` on Dolibarr 20. Supply `--ref`, `--type` and `--country-id` alongside
+  `--label` and `--currency` to provide all five required fields (#4).
+- `config init` now tests the URL and key you enter even when your shell has Dolibarr
+  environment variables set (#5).
+
 ## 0.7.0 - 2026-12-22
 
 ### Added

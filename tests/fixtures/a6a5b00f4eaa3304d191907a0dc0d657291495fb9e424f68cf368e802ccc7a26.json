@@ -1,0 +1,21 @@
+{
+  "status": 200,
+  "data": [
+    {
+      "id": "1",
+      "fk_project": null,
+      "ref": "SCRATCH",
+      "statut": null,
+      "status": "0",
+      "country_id": "1",
+      "note_public": null,
+      "total_ht": null,
+      "total_ttc": null,
+      "lines": null,
+      "name": null,
+      "label": "Scratch bank",
+      "type": "1",
+      "currency_code": "EUR"
+    }
+  ]
+}

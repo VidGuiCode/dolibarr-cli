@@ -1,0 +1,16 @@
+{
+  "status": 200,
+  "data": [
+    {
+      "id": "1",
+      "fk_project": null,
+      "ref": "1",
+      "statut": null,
+      "status": "1",
+      "country_id": null,
+      "note_public": null,
+      "name": "Scratch customer",
+      "client": "1"
+    }
+  ]
+}

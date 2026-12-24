@@ -170,8 +170,10 @@ configureHelp(program);
   try {
     await program.parseAsync(process.argv);
   } finally {
-    await ensureFreshCacheOnColdStart(pkg.version);
-    maybePrintBanner(pkg.version);
-    scheduleBackgroundCheckIfStale();
+    if (!process.env.DOLIBARR_REPLAY) {
+      await ensureFreshCacheOnColdStart(pkg.version);
+      maybePrintBanner(pkg.version);
+      scheduleBackgroundCheckIfStale();
+    }
   }
 })();

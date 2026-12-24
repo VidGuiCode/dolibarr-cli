@@ -125,6 +125,7 @@ dolibarr supplier-invoices update 7 --date 2025-03-01 --ref-supplier INV-2025-03
 
 # Bank
 dolibarr bank list
+dolibarr bank create --ref TEST --label "Test account" --type 1 --currency EUR --country-id 1 --dry-run
 dolibarr bank transactions 1
 dolibarr bank add-transaction 1 --date 2026-05-05 --type VIR --label "Bank fee" --amount -3.50
 dolibarr bank update-transaction 1 240 --label "Corrected label"   # only the label is API-editable

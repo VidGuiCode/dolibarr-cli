@@ -6,6 +6,7 @@ import {
   ReadOnlyError,
 } from "./errors.js";
 import { isReadOnlyMode } from "./runtime.js";
+import { fixtureRequest } from "./fixtures.js";
 import { instanceId } from "./profiles.js";
 import { auditEntry, isAuditEnabled, recordAudit } from "./audit.js";
 import {
@@ -164,7 +165,18 @@ export class DolibarrApiClient {
 
     let res: Response;
     try {
-      res = await this.sendWithRetry(path, options);
+      // Outside retries so a recording represents the final result. Keep both
+      // modes inside the read-only, audit and response-handling layers.
+      res = await fixtureRequest(
+        method, path, options.body, this.baseUrl, this.options.apiKey,
+        () => this.sendWithRetry(path, options),
+      );
+      if (this.isRetryableError(res.status)) {
+        const err = await this.readErrorBody(res);
+        throw new DolibarrApiError(
+          res.status, err.message, method, path, { response: err.message }, err.debugSource,
+        );
+      }
     } catch (err) {
       // A request that exhausted its retries, or died on the network, still happened —
       // and an attempted write that may or may not have landed is exactly what an audit
@@ -210,6 +222,7 @@ export class DolibarrApiClient {
     const url = this.url(path);
     const fetchOptions: RequestInit = {
       headers: this.headers,
+      ...(process.env.DOLIBARR_RECORD ? { redirect: "error" as const } : {}),
       ...options,
     };
 
@@ -219,20 +232,8 @@ export class DolibarrApiClient {
       try {
         const res = await fetch(url, fetchOptions);
 
-        if (res.ok || !this.isRetryableError(res.status)) {
+        if (res.ok || !this.isRetryableError(res.status) || attempt === this.maxRetries) {
           return res;
-        }
-
-        if (attempt === this.maxRetries) {
-          const err = await this.readErrorBody(res);
-          throw new DolibarrApiError(
-            res.status,
-            err.message,
-            options.method ?? "GET",
-            path,
-            { response: err.message },
-            err.debugSource,
-          );
         }
 
         const retryAfterHeader = res.headers.get("Retry-After");

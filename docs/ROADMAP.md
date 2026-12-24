@@ -82,10 +82,9 @@ it trustworthy, and the project contributable.
   request across Node 20/22 on Linux and Windows. A post-pack smoke test that installs the
   packed `.tgz` into a temp directory and runs the binary before anything is released. Issue
   and pull-request templates.
-- **v0.7.2 — Reproducible test instance.** A `docker-compose.yml` bringing up Dolibarr 20.x
-  with the modules this CLI touches enabled, a seed script, and a record/replay fixture layer
-  so integration tests run offline. This is also how a contributor gets a working instance in
-  one command.
+- **v0.7.2 — Reproducible test instance.** [Set up Dolibarr 20.0.4](../CONTRIBUTING.md#disposable-dolibarr-instance)
+  with MariaDB and sample data. The test suite replays sanitized API responses offline.
+  A separate CI job checks them against a fresh installation.
 - **v0.7.3 — Pagination & completeness audit.** Every paginated endpoint audited for whether
   the server actually honours `--limit`/`--page`, with client-side enforcement where it does
   not, and a **completeness marker** on every list result so a truncated set can never be
