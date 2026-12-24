@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fixed `bank create` on Dolibarr 20. Supply `--ref`, `--type` and `--country-id` alongside
+  `--label` and `--currency` to provide all five required fields (#4).
+
 ## 0.7.0 - 2026-12-22
 
 ### Added

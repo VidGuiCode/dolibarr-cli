@@ -1,7 +1,7 @@
 import { Command } from "commander";
 import { createClient } from "../core/config-store.js";
 import { printInfo, printJson } from "../core/output.js";
-import { exitWithError } from "../core/errors.js";
+import { exitWithError, ValidationError } from "../core/errors.js";
 import { paginateClientSide, reportClientPagination } from "../core/client-paginate.js";
 import {
   addGetOptions,
@@ -18,6 +18,17 @@ import {
 /** Build a bank-account body (shared by create/update) from parsed opts. */
 export function buildBankAccountBody(opts: Record<string, unknown>): Record<string, unknown> {
   const body: Record<string, unknown> = {};
+  if (opts.ref !== undefined) body.ref = opts.ref;
+  if (opts.type !== undefined) {
+    if (!/^[012]$/.test(String(opts.type))) throw new ValidationError("Use --type 0, 1 or 2.");
+    body.type = Number(opts.type);
+  }
+  if (opts.countryId !== undefined) {
+    if (!/^[1-9]\d*$/.test(String(opts.countryId)) || !Number.isSafeInteger(Number(opts.countryId))) {
+      throw new ValidationError("--country-id must be a positive integer.");
+    }
+    body.country_id = Number(opts.countryId);
+  }
   if (opts.label !== undefined) body.label = opts.label;
   if (opts.bankName !== undefined) body.bank = opts.bankName;
   if (opts.number !== undefined) body.account_number = opts.number;
@@ -151,12 +162,15 @@ export function createBankCommand(): Command {
     .command("create")
     .description("Create a bank account")
     .option("--json", "Output as JSON")
+    .option("--ref <ref>", "Account reference (required on Dolibarr 20)")
+    .option("--type <n>", "0 savings, 1 current, 2 cash (required on Dolibarr 20)")
+    .option("--country-id <id>", "Dolibarr country ID (required on Dolibarr 20)")
     .requiredOption("--label <label>", "Account label")
     .option("--bank-name <name>", "Bank name")
     .option("--number <num>", "Account number")
     .option("--iban <iban>", "IBAN")
     .option("--bic <bic>", "BIC/SWIFT")
-    .option("--currency <code>", "Currency code (e.g., EUR)")
+    .option("--currency <code>", "Currency code such as EUR (required on Dolibarr 20)")
     .action(async (opts) => {
       try {
         const body = buildBankAccountBody(opts);
