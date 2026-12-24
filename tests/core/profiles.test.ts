@@ -84,6 +84,16 @@ describe("an existing single-instance config", () => {
 describe("precedence: flag > env > active profile > default", () => {
   const all = { ...STORED, activeProfile: "active-one" };
 
+  it("tests exactly the config init inputs with partial or full environment overrides", () => {
+    write(STORED);
+    process.env.DOLIBARR_URL = "https://env.example.com";
+    expect(resolveTarget(ACME)).toEqual(ACME);
+    process.env.DOLIBARR_API_KEY = "env-key";
+    expect(resolveTarget(ACME)).toEqual(ACME);
+    delete process.env.DOLIBARR_URL;
+    expect(resolveTarget(ACME)).toEqual(ACME);
+  });
+
   it("resolves each level in turn", () => {
     expect(selectProfile(STORED, {})).toEqual({ name: "default", source: "default" });
     expect(selectProfile(all, {})).toEqual({ name: "active-one", source: "active" });
